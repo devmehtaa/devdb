@@ -1,4 +1,4 @@
-# DevDB (Custom SQLite-like Database Engine in C++)
+# DevDB (Relational Database Engine in C++)
 
 DevDB is a lightweight, educational database engine written in **C++**, inspired by SQLite.  
 It implements a simple **B-Tree based storage engine**, supporting basic SQL-like operations such as `INSERT` and `SELECT`.
