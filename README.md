@@ -16,6 +16,33 @@ It implements a simple **B-Tree based storage engine**, supporting basic SQL-lik
 - Page cache for performance optimization
 
 ---
+## Architecture
+
+```mermaid
+flowchart TD
+    User[User] --> REPL[REPL\nmain + InputBuffer]
+    REPL -->|.btree / .constants / .exit| Meta[Meta-command handler]
+    REPL -->|insert / select| Prepare[Statement preparation]
+    Prepare --> Statement[Statement\nINSERT or SELECT]
+    Statement --> Execute[Statement execution]
+
+    Execute -->|insert: find key| Find[Table search\ninternal/leaf node traversal]
+    Execute -->|select: start + advance| Cursor[Cursor\npage and cell position]
+    Find --> Cursor
+    Cursor --> Tree[B+ tree pages\ninternal nodes + leaf nodes]
+    Execute -->|serialize / deserialize Row| Tree
+
+    Tree --> Pager[Pager\npage cache: up to 400 x 4096-byte pages]
+    Pager -->|read on demand| DB[(Database file)]
+    Pager -->|flush on .exit| DB
+
+    subgraph "Leaf-level scan"
+        Leaf1[Leaf page] -->|next_leaf| Leaf2[Leaf page] -->|next_leaf| Leaf3[Leaf page]
+    end
+
+    Tree -. leaf pages .-> Leaf1
+```
+---
 
 ## Supported Commands
 
